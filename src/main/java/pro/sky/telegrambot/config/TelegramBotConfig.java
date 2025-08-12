@@ -1,6 +1,11 @@
 package pro.sky.telegrambot.config;
 
 import com.pengrad.telegrambot.TelegramBot;
+
+import com.pengrad.telegrambot.request.DeleteWebhook;
+
+
+
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -12,6 +17,15 @@ public class TelegramBotConfig {
 
     @Bean
     public TelegramBot telegramBot() {
-        return new TelegramBot(token);
+        TelegramBot bot = new TelegramBot(token);
+
+        try {
+            bot.execute(new DeleteWebhook());
+
+        } catch (Exception e) {
+
+        }
+        return bot;
     }
+    
 }
