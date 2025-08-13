@@ -7,11 +7,10 @@ import com.pengrad.telegrambot.request.SendMessage;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
-import org.springframework.stereotype.Service;
 import pro.sky.telegrambot.model.NotificationTask;
-import pro.sky.telegrambot.repository.NotificationTaskRepository;
+import pro.sky.telegrambot.service.NotificationService;
+
 
 import javax.annotation.PostConstruct;
 import java.time.LocalDateTime;
@@ -30,13 +29,13 @@ public class TelegramBotUpdatesListener {
     private static final Pattern REMINDER_PATTERN = Pattern.compile("(\\d{2}\\.\\d{2}\\.\\d{4}\\s\\d{2}:\\d{2})(\\s+)(.+)");
 
     private TelegramBot telegramBot;
-    private final NotificationTaskRepository notificationTaskRepository;
+    private final NotificationService notificationService;
 
     public TelegramBotUpdatesListener(TelegramBot telegramBot,
-                                      NotificationTaskRepository notificationTaskRepository) {
+                                      NotificationService notificationService) {
         logger.info("Создание бина TelegramBotUpdatesListener");
         this.telegramBot = telegramBot;
-        this.notificationTaskRepository = notificationTaskRepository;
+        this.notificationService = notificationService;
         logger.info("Бин TelegramBotUpdatesListener создан.");
     }
 
@@ -95,14 +94,13 @@ public class TelegramBotUpdatesListener {
                 );
 
 
-                NotificationTask task = new NotificationTask(chatId, reminderText, notificationDateTime);
-                notificationTaskRepository.save(task);
+                notificationService.save(chatId, reminderText, notificationDateTime);
 
 
                 String confirmationMessage = "Напоминание запланировано: " + reminderText + " на " + dateTimeString;
                 SendMessage sendMessage = new SendMessage(chatId, confirmationMessage);
                 telegramBot.execute(sendMessage);
-                logger.info("Напоминание сохранено для чата {}: {}", chatId, task);
+                logger.info("Напоминание сохранено для чата {}: {}", chatId,  confirmationMessage);
 
             } catch (DateTimeParseException e) {
                 logger.warn("Ошибка парсинга даты/времени в сообщении: {}", messageText, e);
